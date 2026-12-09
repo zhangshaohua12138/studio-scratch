@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FAF9F5">
+<title>刮刮卡 · 工作室</title>
+<meta name="description" content="活动刮刮卡：自定义奖项，生成可刮涂层，鼠标或手指划开，刮到一半自动揭晓，结果记录可导出。纯前端，适合节日活动、门店抽奖、会议互动。">
+<meta name="application-name" content="刮刮卡">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="刮刮卡">
+<link rel="apple-touch-icon" href="assets/app-icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23CC785C'/%3E%3Crect x='8' y='8' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='18' y='8' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='8' y='18' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='18' y='18' width='6' height='6' fill='none' stroke='%23FAF9F5' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css?v=20261209c">
+<link rel="stylesheet" href="assets/tool.css?v=20261209c">
+<style>
+.scratch-card{position:relative; width:100%; max-width:560px; margin:0 auto; aspect-ratio:16/9;
+  border:1px solid var(--line); background:radial-gradient(400px 200px at 50% 0%,rgba(72,199,255,.16),transparent 70%),var(--surface);
+  overflow:hidden; touch-action:none; user-select:none}
+.sc-prize{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center;
+  font-size:clamp(26px,6vw,54px); font-weight:800; color:var(--accent); letter-spacing:.06em; padding:20px}
+#scCanvas{position:absolute; inset:0; width:100%; height:100%; cursor:crosshair; touch-action:none}
+.scratch-card.done #scCanvas{opacity:0; transition:opacity .4s; pointer-events:none}
+.scratch-card.done{border-color:var(--accent); box-shadow:0 0 40px -18px var(--accent)}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<a class="skip mono" href="#main">跳到正文</a>
+
+<header class="app-top">
+  <div class="wrap nav">
+    <a class="brand" href="https://studio.jevious.top/" aria-label="工作室 首页">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30"/>
+        <rect x="8" y="8" width="6" height="6" fill="currentColor"/><rect x="18" y="8" width="6" height="6" fill="currentColor"/><rect x="8" y="18" width="6" height="6" fill="currentColor"/><rect x="18.9" y="18.9" width="4.2" height="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      </svg>
+      <span>
+        <span class="brand-name">工作室</span>
+        <span class="brand-sub">GOV / ENTERPRISE</span>
+      </span>
+    </a>
+    <span class="app-title">刮刮卡</span>
+    <div class="nav-tools">
+      <a class="ghost-link" href="https://studio.jevious.top/">
+        <span>返回官网</span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+      </a>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="app-main">
+  <div class="wrap">
+    <div class="app-head">
+      <h1>刮开之前，<em>谁也不知道</em>。</h1>
+      <p class="lede">节日小活动、门店抽奖、会议互动，奖项一列，生成一张刮刮卡，手一划就开奖。</p>
+      <div class="tl-note">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.4"/><path d="M8 7.2v4M8 4.9v.9"/></svg>
+        <span>涂层是浏览器里画的，不联网；奖项和记录只在本机，刷新前可以导出。</span>
+      </div>
+    </div>
+
+    <div class="tl-stage">
+      <aside class="tl-panel" aria-label="刮刮卡设置">
+        <div class="tl-panel-h"><b>奖项与操作</b><span>Step 01</span></div>
+        <div class="field">
+          <label for="scPrizes">奖项（一行一个）</label>
+          <textarea id="scPrizes" name="prizes" spellcheck="false">一等奖
+二等奖
+三等奖
+谢谢参与</textarea>
+          <span class="hint">每张卡随机取一个奖项。</span>
+        </div>
+        <label class="check"><input type="checkbox" id="scRecord" name="record" checked>揭晓后记一条</label>
+        <div class="btn-row col">
+          <button class="btn ghost sm" type="button" id="scNew">换一张卡</button>
+          <button class="btn ghost sm" type="button" id="scReveal">直接揭晓</button>
+          <button class="btn ghost sm" type="button" id="scCsv">导出记录 CSV</button>
+        </div>
+      </aside>
+
+      <section class="tl-output" aria-live="polite">
+        <div class="tl-bar">
+          <span class="tl-hint">刮刮卡预览</span>
+          <span class="tl-hint" id="scCount">已揭晓 <b>0</b> 张</span>
+        </div>
+        <div class="scratch-card" id="scCard">
+          <div class="sc-prize" id="scPrize">一等奖</div>
+          <canvas id="scCanvas" aria-label="刮奖涂层，可用鼠标或手指刮开"></canvas>
+        </div>
+        <p class="wheel-result" id="scResult" aria-live="polite">用手指或鼠标刮开涂层。</p>
+        <div class="lot-results" id="scHistory"></div>
+      </section>
+    </div>
+
+    <div class="app-foot">
+<nav class="tool-switch" aria-label="小工具切换">
+      <span class="lb">更多小工具</span>
+        <a href="https://zhangshaohua12138.github.io/studio-material/">会议物料</a>
+        <a href="https://zhangshaohua12138.github.io/studio-checkin/">扫码签到</a>
+        <a href="https://zhangshaohua12138.github.io/studio-roster/">值班排班</a>
+        <a href="https://zhangshaohua12138.github.io/studio-track/">办事进度</a>
+        <a href="https://zhangshaohua12138.github.io/studio-survey/">满意度问卷</a>
+        <a href="https://zhangshaohua12138.github.io/studio-buzzer/">现场抢答</a>
+        <a href="https://zhangshaohua12138.github.io/studio-cert/">证书生成</a>
+        <a href="https://zhangshaohua12138.github.io/studio-lottery/">抽奖摇号</a>
+        <a href="https://zhangshaohua12138.github.io/studio-merge/">名单合并</a>
+        <a href="https://zhangshaohua12138.github.io/studio-wheel/">幸运大转盘</a>
+        <a href="./" aria-current="page">刮刮卡</a>
+      <button class="btn ghost sm tool-print" type="button" data-print>打印当前结果</button>
+    </nav>
+      <p class="app-copy">© 2026 工作室 · 演示数据，不采集信息 · <a href="https://studio.jevious.top/">studio.jevious.top</a></p>
+    </div>
+  </div>
+</main>
+
+<script src="assets/main.js?v=20261209d"></script>
+<script src="assets/tool-scratch.js?v=20261209a"></script>
+</body>
+</html>
