@@ -1,14 +1,15 @@
 {
   "name": "刮刮卡 · 工作室",
   "short_name": "刮刮卡",
-  "description": "活动刮刮卡：自定义奖项，生成可刮涂层，鼠标或手指划开，刮到一半自动揭晓，结果记录可导出。纯前端，适合节日活动、门店抽奖、会议互动。",
+  "description": "活动刮刮卡：奖项按权重先定结果再上涂层，一次可生成 1–50 张，触摸或鼠标刮开至阈值自动揭晓，记录可导出、可打印。纯前端，适合节日活动、门店抽奖、会议互动。",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#05070A",
-  "theme_color": "#05070A",
+  "background_color": "#FAF9F5",
+  "theme_color": "#FAF9F5",
+  "categories": ["productivity", "utilities"],
   "icons": [
     {
       "src": "assets/app-icon-192.png",
