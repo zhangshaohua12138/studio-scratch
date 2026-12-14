@@ -14,9 +14,15 @@
 <meta name="apple-mobile-web-app-title" content="刮刮卡">
 <link rel="apple-touch-icon" href="assets/app-icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23CC785C'/%3E%3Crect x='8' y='8' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='18' y='8' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='8' y='18' width='6' height='6' fill='%23FAF9F5'/%3E%3Crect x='18' y='18' width='6' height='6' fill='none' stroke='%23FAF9F5' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=20261214l">
-<link rel="stylesheet" href="assets/tool.css?v=20261214l">
+<link rel="stylesheet" href="assets/style.css?v=20261215a">
+<link rel="stylesheet" href="assets/tool.css?v=20261215a">
 <style>
+/* Contrast: --muted#6C6A64 on --surface#EFE9DE is 4.48:1, just under AA 4.5 for 12–13.5px text.
+   Darken the muted token locally (shared style.css is read-only) so records table, hints,
+   and field labels stay compliant on the beige panels without touching the palette. */
+html[data-theme="light"]{--muted:#66645E}
+/* Print sheet footer ships #6b7885 in shared tool.css = 4.29:1 on white; darken locally to pass AA. */
+.sheet-foot{color:#5F6B77}
 .app-intro{padding:clamp(20px,3vw,34px) 0 0; max-width:860px}
 .app-intro h1{font-family:var(--serif); font-size:clamp(24px,3.4vw,38px); font-weight:400; letter-spacing:-.02em; line-height:1.2}
 .app-intro p{margin-top:10px; font-size:14px; line-height:1.9; color:var(--ink-soft); max-width:42em}
@@ -33,7 +39,7 @@
     radial-gradient(320px 160px at 50% 0%, rgba(204,120,92,.13), transparent 70%), var(--bg-2)}
 .sc-face::before{content:""; position:absolute; inset:9px; border:1px solid var(--line-soft); pointer-events:none}
 .sc-no{position:absolute; top:14px; left:16px; font-family:var(--mono); font-size:11px; letter-spacing:.14em; color:var(--muted)}
-.sc-prize{font-family:var(--serif); font-size:clamp(26px,5.4vw,50px); font-weight:400; color:var(--accent);
+.sc-prize{font-family:var(--serif); font-size:clamp(26px,5.4vw,50px); font-weight:400; color:var(--accent-text);
   letter-spacing:.06em; line-height:1.2; padding:0 10px; word-break:break-word}
 .sc-tip{font-family:var(--mono); font-size:11px; letter-spacing:.12em; color:var(--muted); text-transform:uppercase}
 #scCanvas{position:absolute; inset:0; width:100%; height:100%; cursor:crosshair; touch-action:none}
@@ -45,7 +51,7 @@
 .sc-pager button{min-width:88px; justify-content:center}
 .sc-page{font-family:var(--mono); font-size:12.5px; letter-spacing:.08em; color:var(--muted); min-width:92px; text-align:center}
 .sc-result{text-align:center; min-height:1.6em; margin-top:10px; font-size:clamp(15px,2vw,20px); color:var(--ink-soft)}
-.sc-result.hit{color:var(--accent); font-weight:600}
+.sc-result.hit{color:var(--accent-text); font-weight:600}
 
 .wh-sum{margin-top:16px; display:flex; flex-wrap:wrap; gap:6px}
 .wh-sum span{font-family:var(--mono); font-size:11.5px; color:var(--ink-soft); border:1px solid var(--line);
@@ -119,7 +125,7 @@
   <div class="wrap">
     <div class="app-intro">
       <h1>一张一张刮，结果早就定好了</h1>
-      <p>奖项按权重先定结果、再上涂层，刮开只是揭晓。可以一次生成一整批卡，逐张查看，刮到一半就自动全部露出。</p>
+      <p>奖项按权重先定结果、再上涂层，刮开只是揭晓。可以一次生成一整批卡，逐张查看，刮开约一半就自动全部露出。</p>
     </div>
 
     <div class="tl-stage">
@@ -197,7 +203,7 @@
           <li><b>适用场景：</b>节日活动、门店抽奖、会议互动、课堂奖励。可以现场用手机/平板刮，也可以把批次清单打出来做实体卡。</li>
           <li><b>先定奖项：</b>每行「奖项,权重」，权重越大越容易中（如「谢谢参与,18」占大头）。点「生成一批」，一次 1–50 张，每张结果独立、当场就定好并记下随机种子。</li>
           <li><b>怎么刮：</b>鼠标拖动或手指划过涂层，刮开约一半会自动全部揭晓；也可以点「直接揭晓」作弊式开卡（用于补发、演示）。</li>
-          <li><b>翻页：</b>用「上一张 / 下一张」切卡，切回已揭晓的卡会保持揭晓状态；未揭晓的卡会重新涂层，刮到一半切走就白刮了。</li>
+          <li><b>翻页：</b>用「上一张 / 下一张」切卡，切回已揭晓的卡会保持揭晓状态；未揭晓的卡会重新涂层，刮开一半切走就白刮了。</li>
           <li><b>对账：</b>「导出中奖记录 CSV」含序号、奖项、时间、随机种子；「打印批次清单」出纸后可对照实物卡编号。</li>
           <li><b>注意：</b>「清空本批卡片」会删掉这一批未揭晓的卡（记录保留）；「清空记录」只清中奖记录。两者都不可撤销。</li>
         </ol>
@@ -246,10 +252,10 @@
 /* 数据层：默认本地（前缀 studio-scratch-）；多设备共用改成 'remote'（见 README）。 */
 window.STUDIO_API = '/api';
 </script>
-<script src="assets/main.js?v=20261214l"></script>
-<script src="assets/studio-store.js?v=20261214l"></script>
-<script src="assets/store-scratch.js?v=20261214l"></script>
-<script src="assets/tool-scratch.js?v=20261214l"></script>
+<script src="assets/main.js?v=20261215a"></script>
+<script src="assets/studio-store.js?v=20261215a"></script>
+<script src="assets/store-scratch.js?v=20261215a"></script>
+<script src="assets/tool-scratch.js?v=20261215a"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.addEventListener('load', function () {
