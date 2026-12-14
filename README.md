@@ -39,7 +39,7 @@
   - `DELETE /scratch/items/<id>?collection=winners`
   - `DELETE /scratch/items?collection=cards`（整批清空）
 
-切换：`window.STUDIO_STORE_MODE = 'remote'`（或 `?store=remote` 临时试）。remote 超时/非 2xx 自动回退 local，界面标签显示「本地模式（已回退）」。
+默认就连 remote。要强制本机：`?store=local` 或 `window.STUDIO_STORE_MODE = 'local'`。请求超时/非 2xx 自动回退本机，标签显示「本地模式（离线）」。
 
 ## 本地运行
 
