@@ -1,7 +1,7 @@
 /* 刮刮卡 · 离线缓存
    安装时预缓存应用壳（含版本号参数），导航请求网络优先、断网回退缓存 */
-var CACHE = 'studio-scratch-v20261215a';
-var V = '?v=20261215a';
+var CACHE = 'studio-scratch-v20261215b';
+var V = '?v=20261215b';
 var ASSETS = [
   './',
   './index.html',
